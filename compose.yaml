@@ -1,0 +1,62 @@
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: taskpulse-postgres
+    environment:
+      POSTGRES_DB: taskpulse
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: taskpulse-redis
+    command: redis-server --requirepass redis123
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskpulse-api
+    env_file:
+      - ./backend/.env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: taskpulse-worker
+    env_file:
+      - ./backend/.env
+    command: celery -A app.celery_app.celery_app worker --loglevel=info
+    depends_on:
+      - postgres
+      - redis
+
+  beat:
+    build:
+      context: ./backend
+    container_name: taskpulse-beat
+    env_file:
+      - ./backend/.env
+    command: celery -A app.celery_app.celery_app beat --loglevel=info
+    depends_on:
+      - redis
+      - postgres
+
+volumes:
+  postgres_data:
+
+

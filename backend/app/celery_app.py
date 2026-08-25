@@ -19,6 +19,11 @@ celery_app.autodiscover_tasks(
 )
 
 
+celery_app.conf.update(
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
+)
+
 # Celery Beat schedules
 celery_app.conf.beat_schedule = {
 

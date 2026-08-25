@@ -8,7 +8,6 @@ from app.database import SessionLocal
 from app.models.job import Job
 from app.models.job_log import JobLog
 from app.redis_client import redis_client
-
 def is_cancelled(job_id):
 
     value = redis_client.get(
